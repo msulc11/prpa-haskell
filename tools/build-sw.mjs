@@ -5,7 +5,7 @@ import { join, relative, sep } from 'node:path'
 import { createHash } from 'node:crypto'
 
 const root = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')
-const include = ['index.html', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'css', 'js']
+const include = ['index.html', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'css', 'js', 'prolog']
 
 function walk(p) {
   const full = join(root, p)

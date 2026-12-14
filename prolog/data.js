@@ -1,0 +1,177 @@
+// Úlohy podle druhé zápočtové písemky (varianty 1 a 2), ulohy.txt a Prolog části zkoušky.
+(function (root) {
+  const CISLA = 'cislo(1). cislo(2). cislo(3). cislo(4). cislo(5).\ncislo(6). cislo(8). cislo(10). cislo(13).';
+
+  const RODINA = `muz(jan). muz(petr). muz(karel). muz(tomas). muz(adam). muz(josef).
+zena(marie). zena(eva). zena(jana). zena(lucie). zena(anna). zena(klara). zena(ema). zena(vera).
+rodice(jan, marie, petr).
+rodice(jan, marie, eva).
+rodice(jan, marie, jana).
+rodice(josef, vera, karel).
+rodice(petr, lucie, tomas).
+rodice(petr, lucie, anna).
+rodice(karel, eva, adam).
+rodice(karel, eva, klara).
+rodice(karel, eva, ema).`;
+
+  const ULOHY = [
+    // ---------- Úloha 1: dotaz nad cislo/1 ----------
+    { id: 'u1-soucet20', cislo: 1, zdroj: 'Písemka 2, varianta 1', typ: 'dotaz', vars: ['X', 'Y', 'Z'],
+      zadani: 'V databázi jsou definována fakta cislo(X), kde X je celé číslo. Napište dotaz, který vyhledá všechny trojice čísel, jejichž součet je 20.',
+      db: CISLA,
+      reseni: 'cislo(X), cislo(Y), cislo(Z), X+Y+Z =:= 20.',
+      napoveda: 'Nejdřív vygeneruj X, Y, Z přes cislo/1, až potom porovnej. Na porovnání výrazů použij =:=, ne = (to jen unifikuje).' },
+    { id: 'u1-trojuhelnik', cislo: 1, zdroj: 'Písemka 2, varianta 2', typ: 'dotaz', vars: ['X', 'Y', 'Z'],
+      zadani: 'V databázi jsou definována fakta cislo(X), kde X je celé číslo. Napište dotaz, který vyhledá všechny trojice čísel, které mohou tvořit strany trojúhelníka.',
+      db: CISLA,
+      reseni: 'cislo(X), cislo(Y), cislo(Z), X+Y > Z, X+Z > Y, Y+Z > X.',
+      napoveda: 'Trojúhelníková nerovnost: součet každých dvou stran je větší než třetí strana. Potřebuješ tři podmínky.' },
+    { id: 'u1-soucin100', cislo: 1, zdroj: 'ulohy.txt', typ: 'dotaz', vars: ['X', 'Y', 'Z'],
+      zadani: 'V databázi jsou definována fakta cislo(X), kde X je celé číslo. Napište dotaz, který vyhledá všechny trojice čísel, jejichž součin je 100.',
+      db: CISLA,
+      reseni: 'cislo(X), cislo(Y), cislo(Z), X*Y*Z =:= 100.',
+      napoveda: 'Stejně jako součet, jen s násobením: X*Y*Z =:= 100.' },
+    { id: 'u1-dvojnasobek', cislo: 1, zdroj: 'ulohy.txt', typ: 'dotaz', vars: ['X', 'Y', 'Z'],
+      zadani: 'V databázi jsou definována fakta cislo(X), kde X je celé číslo. Napište dotaz, který vyhledá všechny trojice čísel, kde druhé číslo je dvakrát větší než první a třetí je jejich součet.',
+      db: CISLA,
+      reseni: 'cislo(X), cislo(Y), Y =:= 2*X, cislo(Z), Z =:= X+Y.',
+      napoveda: 'Y =:= 2*X a Z =:= X+Y. Každé číslo ale musí být v databázi, takže Y a Z taky generuj přes cislo/1.' },
+    { id: 'u1-pythagoras', cislo: 1, zdroj: 'Zkouška 14. 1. 2026, úloha 7', typ: 'dotaz', vars: ['X', 'Y', 'Z'],
+      zadani: 'V databázi jsou pomocí predikátu cislo/1 zadaná čísla 1..20. Napište dotaz, který najde všechny trojice X, Y, Z takové, že X^2+Y^2=Z^2.',
+      db: 'cislo(X) :- between(1, 20, X).',
+      reseni: 'cislo(X), cislo(Y), cislo(Z), X*X + Y*Y =:= Z*Z.',
+      napoveda: 'X^2 se dá napsat jako X*X. Porovnání přes =:=.' },
+    { id: 'u1-rozmezi', cislo: 1, zdroj: 'Zkouška 6. 1. 2026, úloha 7', typ: 'dotaz', vars: ['X', 'Y', 'Z'],
+      zadani: 'V databázi jsou pomocí predikátu cislo/1 zadaná čísla 20..1000. Napište dotaz, který najde všechny trojice X, Y, Z z daného rozmezí takové, že X < Y < Z a výraz 2*X+3*Y je roven Z*Z.\n(V trenažéru jsou kvůli rychlosti jen čísla 20..60, dotaz bude stejný.)',
+      db: 'cislo(X) :- between(20, 60, X).',
+      reseni: 'cislo(X), cislo(Y), X < Y, cislo(Z), Y < Z, 2*X + 3*Y =:= Z*Z.',
+      napoveda: 'Podmínku X < Y dej hned za vygenerování Y, ať Prolog zbytečně nezkouší všechna Z. Chyták: když Z > Y >= 20, je Z*Z > 5*Y > 2*X+3*Y, takže žádná trojice neexistuje a správný dotaz odpoví false.' },
+
+    // ---------- Úloha 2: nulární predikát s read ----------
+    { id: 'u2-student', cislo: 2, zdroj: 'Písemka 2, varianta 1', typ: 'vstup',
+      zadani: 'Databáze obsahuje údaje o výsledcích zápočtových písemek ve tvaru student(Jméno, BodyPísemka1, BodyPísemka2). Napište nulární predikát najdi, který požádá o jméno studenta a vypíše jeho celkový počet bodů.',
+      db: 'student(jana, 4, 5).\nstudent(petr, 2, 3).\nstudent(eva, 5, 5).',
+      reseni: "najdi :- write('Zadej jmeno: '), read(J),\n        student(J, B1, B2),\n        S is B1 + B2,\n        write(S), nl.",
+      testy: [{ input: 'jana.' }, { input: 'petr.' }, { input: 'eva.' }],
+      napoveda: 'read(J) načte term zakončený tečkou (uživatel napíše jana.). Pak najdi fakt a sečti přes is.' },
+    { id: 'u2-dochazka', cislo: 2, zdroj: 'Písemka 2, varianta 2', typ: 'vstup',
+      zadani: 'Databáze obsahuje údaje o příchodu a odchodu zaměstnanců ve tvaru dochazka(Jméno, HodinaPříchodu, HodinaOdchodu). Napište nulární predikát najdi, který požádá o jméno zaměstnance a vypíše jeho celkový počet odpracovaných hodin.',
+      db: 'dochazka(jana, 8, 16).\ndochazka(jana, 9, 12).\ndochazka(petr, 7, 15).\ndochazka(petr, 8, 14).\ndochazka(eva, 10, 18).',
+      reseni: "najdi :- write('Zadej jmeno: '), read(J),\n        findall(H, (dochazka(J, P, O), H is O - P), L),\n        sum_list(L, S),\n        write(S), nl.",
+      testy: [{ input: 'jana.' }, { input: 'petr.' }, { input: 'eva.' }],
+      napoveda: '„Celkový“ znamená součet přes všechny záznamy daného zaměstnance. findall/3 posbírá hodiny do seznamu, sum_list/2 (nebo vlastní rekurze) je sečte.' },
+    { id: 'u2-teplota', cislo: 2, zdroj: 'ulohy.txt', typ: 'vstup',
+      zadani: 'Databáze obsahuje údaje o měření teploty ve tvaru teplotniZmena(Město, TeplotaDen, TeplotaNoc). Napište nulární predikát najdi, který požádá o město a vypíše rozdíl teplot.',
+      db: 'teplotniZmena(praha, 15, 4).\nteplotniZmena(brno, 18, 9).\nteplotniZmena(ostrava, 12, -2).',
+      reseni: "najdi :- write('Zadej mesto: '), read(M),\n        teplotniZmena(M, D, N),\n        R is D - N,\n        write(R), nl.",
+      testy: [{ input: 'praha.' }, { input: 'brno.' }, { input: 'ostrava.' }],
+      napoveda: 'Rozdíl = TeplotaDen - TeplotaNoc, spočítej přes is.' },
+    { id: 'u2-mistnost', cislo: 2, zdroj: 'ulohy.txt', typ: 'vstup',
+      zadani: 'Databáze obsahuje údaje o rozměrech místností ve tvaru rozmery(CisloMistnosti, Delka, Sirka). Napište nulární predikát najdi, který požádá o číslo místnosti a vypíše její plochu.',
+      db: 'rozmery(101, 5, 4).\nrozmery(102, 6, 3).\nrozmery(205, 8, 7).',
+      reseni: "najdi :- write('Zadej cislo mistnosti: '), read(C),\n        rozmery(C, D, S),\n        P is D * S,\n        write(P), nl.",
+      testy: [{ input: '101.' }, { input: '102.' }, { input: '205.' }],
+      napoveda: 'Plocha = Delka * Sirka.' },
+
+    // ---------- Úloha 3: rodinné vztahy ----------
+    { id: 'u3-bratr', cislo: 3, zdroj: 'Písemka 2, varianta 1', typ: 'program',
+      zadani: 'V databázi jsou uloženy rodinné vztahy pomocí faktů muz(Jméno), zena(Jméno), rodice(Otec, Matka, Potomek). Vytvořte predikát bratr(A, B), který vyjadřuje vztah, že A je bratrem B.',
+      db: RODINA,
+      reseni: 'bratr(A, B) :- muz(A), rodice(O, M, A), rodice(O, M, B), A \\= B.',
+      testy: [{ goal: 'bratr(A, B)', vars: ['A', 'B'], mnozina: true }],
+      napoveda: 'A musí být muž, A i B mají stejné rodiče a A \\= B (jinak je každý bratrem sám sobě).' },
+    { id: 'u3-sestra', cislo: 3, zdroj: 'Písemka 2, varianta 2', typ: 'program',
+      zadani: 'V databázi jsou uloženy rodinné vztahy pomocí faktů muz(Jméno), zena(Jméno), rodice(Otec, Matka, Potomek). Vytvořte predikát sestra(A, B), který vyjadřuje vztah, že A je sestrou B.',
+      db: RODINA,
+      reseni: 'sestra(A, B) :- zena(A), rodice(O, M, A), rodice(O, M, B), A \\= B.',
+      testy: [{ goal: 'sestra(A, B)', vars: ['A', 'B'], mnozina: true }],
+      napoveda: 'Stejné jako bratr, jen zena(A). Nezapomeň na A \\= B.' },
+    { id: 'u3-vnucka', cislo: 3, zdroj: 'ulohy.txt', typ: 'program',
+      zadani: 'V databázi jsou uloženy rodinné vztahy pomocí faktů muz(Jméno), zena(Jméno), rodice(Otec, Matka, Potomek). Vytvořte predikát vnucka(A, B), který vyjadřuje vztah, že A je vnučkou B.',
+      db: RODINA,
+      reseni: 'rodic(R, D) :- rodice(R, _, D).\nrodic(R, D) :- rodice(_, R, D).\n\nvnucka(A, B) :- zena(A), rodic(X, A), rodic(B, X).',
+      testy: [{ goal: 'vnucka(A, B)', vars: ['A', 'B'], mnozina: true }],
+      napoveda: 'Pomocný predikát rodic(R, D) (R je otec nebo matka D) ušetří psaní. Vnučka: A je žena, X je rodič A a B je rodič X. Prarodič může být i z matčiny strany.' },
+    { id: 'u3-vnuk', cislo: 3, zdroj: 'ulohy.txt', typ: 'program',
+      zadani: 'V databázi jsou uloženy rodinné vztahy pomocí faktů muz(Jméno), zena(Jméno), rodice(Otec, Matka, Potomek). Vytvořte predikát vnuk(A, B), který vyjadřuje vztah, že A je vnukem B.',
+      db: RODINA,
+      reseni: 'rodic(R, D) :- rodice(R, _, D).\nrodic(R, D) :- rodice(_, R, D).\n\nvnuk(A, B) :- muz(A), rodic(X, A), rodic(B, X).',
+      testy: [{ goal: 'vnuk(A, B)', vars: ['A', 'B'], mnozina: true }],
+      napoveda: 'Jako vnučka, jen muz(A). Pozor, rodič může být otec i matka.' },
+
+    // ---------- Úloha 4: seznamy ----------
+    { id: 'u4-zdvoj', cislo: 4, zdroj: 'Písemka 2, varianta 1', typ: 'program',
+      zadani: 'Vytvořte predikát zdvoj(S, S2), který zdvojí všechny výskyty prvků v seznamu S.\nPříklad: zdvoj([1,2,3], S2). S2 = [1,1,2,2,3,3].',
+      db: '',
+      reseni: 'zdvoj([], []).\nzdvoj([H|T], [H, H|T2]) :- zdvoj(T, T2).',
+      testy: [{ goal: 'zdvoj([1,2,3], S2)', vars: ['S2'] }, { goal: 'zdvoj([], S2)', vars: ['S2'] }, { goal: 'zdvoj([a,b], S2)', vars: ['S2'] }],
+      napoveda: 'Základ: prázdný seznam → prázdný. Krok: hlava H se ve výsledku objeví dvakrát: [H, H | zbytek].' },
+    { id: 'u4-zdvojnasob', cislo: 4, zdroj: 'Písemka 2, varianta 2', typ: 'program',
+      zadani: 'Vytvořte predikát zdvojnasob(S, S2), který zdvojnásobí hodnotu všech prvků v seznamu S.\nPříklad: zdvojnasob([1,2,3], S2). S2 = [2,4,6].',
+      db: '',
+      reseni: 'zdvojnasob([], []).\nzdvojnasob([H|T], [H2|T2]) :- H2 is 2 * H, zdvojnasob(T, T2).',
+      testy: [{ goal: 'zdvojnasob([1,2,3], S2)', vars: ['S2'] }, { goal: 'zdvojnasob([], S2)', vars: ['S2'] }, { goal: 'zdvojnasob([-1,5,0], S2)', vars: ['S2'] }],
+      napoveda: 'Nová hlava se musí spočítat přes is: H2 is 2*H. Kdybys do výsledku dal rovnou 2*H, dostaneš term 2*1, ne číslo 2.' },
+    { id: 'u4-nahrad', cislo: 4, zdroj: 'ulohy.txt', typ: 'program',
+      zadani: 'Vytvořte predikát nahrad(S1, P1, P2, S2), který nahradí prvek P1 prvkem P2 v seznamu S1, výsledek je S2.\nPříklad: nahrad([1,2,1,3], 1, 9, S2). S2 = [9,2,9,3].',
+      db: '',
+      reseni: 'nahrad([], _, _, []).\nnahrad([P1|T], P1, P2, [P2|T2]) :- !, nahrad(T, P1, P2, T2).\nnahrad([H|T], P1, P2, [H|T2]) :- nahrad(T, P1, P2, T2).',
+      testy: [{ goal: 'nahrad([1,2,1,3], 1, 9, S2)', vars: ['S2'] }, { goal: 'nahrad([4,5], 1, 9, S2)', vars: ['S2'] }, { goal: 'nahrad([], 1, 9, S2)', vars: ['S2'] }],
+      napoveda: 'Tři klauzule: prázdný seznam; hlava je P1 → do výsledku P2; jinak hlavu nech. Bez řezu ! (nebo H \\= P1 ve třetí klauzuli) vrátí Prolog po středníku i špatné výsledky.' },
+    { id: 'u4-vypust', cislo: 4, zdroj: 'ulohy.txt', typ: 'program',
+      zadani: 'Vytvořte predikát vypust(S, M1, M2, S2), který vypustí ze seznamu S všechny hodnoty z intervalu <M1, M2>.\nPříklad: vypust([1,2,3,4,5,6,7,8,9,10], 3, 9, S2). S2 = [1,2,10].',
+      db: '',
+      reseni: 'vypust([], _, _, []).\nvypust([H|T], M1, M2, S2) :- H >= M1, H =< M2, !, vypust(T, M1, M2, S2).\nvypust([H|T], M1, M2, [H|S2]) :- vypust(T, M1, M2, S2).',
+      testy: [{ goal: 'vypust([1,2,3,4,5,6,7,8,9,10], 3, 9, S2)', vars: ['S2'] }, { goal: 'vypust([5,1,7], 1, 5, S2)', vars: ['S2'] }, { goal: 'vypust([], 1, 2, S2)', vars: ['S2'] }],
+      napoveda: 'Interval <M1, M2> je uzavřený: H >= M1, H =< M2 (pozor, v Prologu je =<, ne <=). Prvek v intervalu přeskoč, jinak ho dej do výsledku.' },
+    { id: 'u4-pouze', cislo: 4, zdroj: 'Zkouška 14. 1. 2026, úloha 10', typ: 'program',
+      zadani: 'Napište v Prologu predikát pouze(Sez, X), který uspěje právě tehdy, když je zadaný číselný seznam tvořen pouze prvky X.\nPříklad: ?- pouze([2,2,2], 2). yes\n?- pouze([1,2], 1). no',
+      db: '',
+      reseni: 'pouze([], _).\npouze([X|T], X) :- pouze(T, X).',
+      testy: [{ goal: 'pouze([2,2,2], 2)', vars: [] }, { goal: 'pouze([1,2], 1)', vars: [] }, { goal: 'pouze([5], 5)', vars: [] }, { goal: 'pouze([3,3,4], 3)', vars: [] }],
+      napoveda: 'Hlava seznamu musí být X (to zařídí unifikace přímo v hlavičce klauzule) a zbytek taky.' },
+    { id: 'u4-secti-suda', cislo: 4, zdroj: 'Zkouška 6. 1. 2026, úloha 10', typ: 'program',
+      zadani: 'Napište v Prologu predikát secti_suda(Sez, V), který vrátí součet všech sudých čísel ze seznamu Sez.\nPříklad: ?- secti_suda([2,3,4,6,5], V). V = 12',
+      db: '',
+      reseni: 'secti_suda([], 0).\nsecti_suda([H|T], V) :- H mod 2 =:= 0, !, secti_suda(T, V1), V is V1 + H.\nsecti_suda([_|T], V) :- secti_suda(T, V).',
+      testy: [{ goal: 'secti_suda([2,3,4,6,5], V)', vars: ['V'] }, { goal: 'secti_suda([], V)', vars: ['V'] }, { goal: 'secti_suda([1,3], V)', vars: ['V'] }, { goal: 'secti_suda([-2,7,8], V)', vars: ['V'] }],
+      napoveda: 'Sudé: H mod 2 =:= 0. Součet zbytku spočítej rekurzivně a pak V is V1 + H. Liché přeskoč (řez nebo podmínka H mod 2 =\\= 0).' },
+  ];
+
+  // Teorie: co Prolog odpoví. Odpovědi ověřené ve SWI-Prologu 9.
+  const DOTAZY = [
+    { zdroj: 'Zkouška 14. 1. 2026, úloha 6', db: '', q: 'X=1, Y=2, X is Y+1.', a: 'false.', proc: 'Y+1 je 3, ale X už je 1. is porovná 1 s 3 a selže.' },
+    { zdroj: 'Zkouška 14. 1. 2026, úloha 6', db: '', q: 'X=2, Y=1, X is Y+Y.', a: 'X = 2,\nY = 1.', proc: 'Y+Y je 2 a X je 2, takže is uspěje.' },
+    { zdroj: 'Zkouška 14. 1. 2026, úloha 6', db: '', q: 'X==Y, Y is 2*3, X=6.', a: 'false.', proc: '== porovnává bez unifikace. X a Y jsou dvě různé volné proměnné, takže hned první cíl selže.' },
+    { zdroj: 'Zkouška 14. 1. 2026, úloha 6', db: '', q: 'X=Y, Y = 2*2, X=:=Y.', a: 'X = Y, Y = 2*2.', proc: '= nic nepočítá, Y je term 2*2. =:= oba výrazy vyhodnotí (4 a 4), takže uspěje. Proměnné zůstanou svázané s termem 2*2.' },
+    { zdroj: 'Zkouška 6. 1. 2026, úloha 6', db: '', q: 'X=5, Y=2, X=Y.', a: 'false.', proc: '5 a 2 nejdou unifikovat.' },
+    { zdroj: 'Zkouška 6. 1. 2026, úloha 6', db: '', q: 'X=Y, Y=2, X==Y.', a: 'X = Y, Y = 2.', proc: 'Po X=Y jsou X a Y stejná proměnná, po Y=2 jsou obě 2, takže == uspěje.' },
+    { zdroj: 'Zkouška 6. 1. 2026, úloha 6', db: '', q: 'X=Y, Y is 5-3, X==Y.', a: 'X = Y, Y = 2.', proc: 'is spočítá 2 a přiřadí ho Y (a tím i X).' },
+    { zdroj: 'Zkouška 6. 1. 2026, úloha 6', db: '', q: 'X==Y, Y=2, X=:=Y.', a: 'false.', proc: 'X a Y jsou na začátku různé volné proměnné, == selže hned.' },
+    { zdroj: 'Zkouška 14. 1. 2026, úloha 8',
+      db: 'f(_, [], []).\nf(X, [H|T], [H|V]) :- H = X, f(X, T, V).\nf(X, [H|T], V) :- H \\= X, f(X, T, V).',
+      q: 'f(3, [2,4,3,7], V).', a: 'V = [3].', proc: 'Druhá klauzule nechá prvek, který se rovná X, třetí ostatní zahodí. f tedy vybere jen prvky rovné 3.' },
+    { zdroj: 'Zkouška 6. 1. 2026, úloha 8',
+      db: 'p([], 0).\np([H|T], V) :- p(T, V1), V is H*H + V1.',
+      q: 'p([2,4,3], V).', a: 'V = 29.', proc: 'Součet čtverců: 4 + 16 + 9 = 29.' },
+    { zdroj: 'Zkouška 14. 1. 2026, úloha 9',
+      db: 'a(1,2).\na(2,2).\na(1,1).\nb(2,1).\nb(2,2).',
+      q: 'a(X,Y), b(Y,Y), !, b(X,Z).', a: 'false.\n(0 výsledků)', proc: 'První a(1,2): b(2,2) platí, řez zafixuje X=1, Y=2. b(1,Z) žádné nenajde a kvůli řezu se už nezkouší jiné a(X,Y).' },
+    { zdroj: 'Zkouška 6. 1. 2026, úloha 9',
+      db: 'a(1,2).\na(2,2).\na(1,1).\nb(2,1).\nb(2,2).',
+      q: 'a(X,Y), a(Y,X), !, b(Z,X).', a: 'X = Y, Y = Z, Z = 2.\n(1 výsledek)', proc: 'a(1,2): a(2,1) neexistuje. a(2,2): a(2,2) platí, řez. b(Z,2) dá jen Z=2.' },
+    { zdroj: 'Navíc', db: 'a(1,2).\na(2,2).\na(1,1).\nb(2,1).\nb(2,2).',
+      q: 'a(X,Y), b(Y,Z).', a: 'X = 1, Y = 2, Z = 1 ;\nX = 1, Y = 2, Z = 2 ;\nX = 2, Y = 2, Z = 1 ;\nX = Y, Y = Z, Z = 2 ;\nfalse.\n(4 výsledky)', proc: 'Bez řezu Prolog projde všechny kombinace. a(1,1) nemá pokračování, protože b(1,_) neexistuje.' },
+    { zdroj: 'Navíc', db: '', q: 'X = 1+2.', a: 'X = 1+2.', proc: '= jen unifikuje, nepočítá. X je term 1+2.' },
+    { zdroj: 'Navíc', db: '', q: 'X is 1+2.', a: 'X = 3.', proc: 'is vyhodnotí pravou stranu.' },
+    { zdroj: 'Navíc', db: '', q: '1+2 =:= 3.', a: 'true.', proc: '=:= vyhodnotí obě strany a porovná čísla.' },
+    { zdroj: 'Navíc', db: '', q: '1+2 == 3.', a: 'false.', proc: '== porovnává termy bez počítání. Term 1+2 není číslo 3.' },
+    { zdroj: 'Navíc', db: '', q: '[H|T] = [1,2,3].', a: 'H = 1,\nT = [2, 3].', proc: 'Hlava je první prvek, tělo (T) je zbytek seznamu.' },
+    { zdroj: 'Navíc', db: '', q: '[A,B|T] = [1].', a: 'false.', proc: 'Vzor potřebuje aspoň dva prvky.' },
+    { zdroj: 'Navíc', db: '', q: '3 is X+1.', a: 'Chyba: Arguments are not sufficiently instantiated', proc: 'is umí počítat jen pravou stranu, a ta musí být celá známá. X je volné.' },
+  ];
+
+  root.ULOHY = ULOHY;
+  root.DOTAZY = DOTAZY;
+  if (typeof module !== 'undefined') module.exports = { ULOHY, DOTAZY };
+})(this);

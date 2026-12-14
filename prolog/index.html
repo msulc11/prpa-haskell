@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>Prolog na písemku</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="nav">
+  <button class="back" id="back" hidden>‹ Zpět</button>
+  <h1 id="title">Úlohy</h1>
+</header>
+<main id="view"></main>
+<nav class="tabbar">
+  <button data-tab="ulohy" class="on"><b>λ</b>Úlohy</button>
+  <button data-tab="dotazy"><b>?-</b>Dotazy</button>
+  <button data-tab="tahak"><b>≡</b>Tahák</button>
+  <button data-tab="konzole"><b>&gt;_</b>Konzole</button>
+</nav>
+<script src="vendor/core.js"></script>
+<script src="vendor/lists.js"></script>
+<script src="runner.js"></script>
+<script src="check.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

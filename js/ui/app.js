@@ -76,6 +76,7 @@ async function home() {
 
   add(clear(view),
     h('div', { class: 'large' }, h('h1', null, 'Haskell'), h('p', null, 'První písemka z PRPA, 4 úlohy za 10 bodů')),
+    h('nav', { class: 'seg', 'aria-label': 'Jazyk' }, h('a', { class: 'on', href: './' }, 'Haskell'), h('a', { href: 'prolog/' }, 'Prolog')),
     h('a', { class: 'hero', href: '#/pisemka' },
       h('strong', null, 'Cvičná písemka'),
       h('span', null, last
