@@ -76,3 +76,13 @@ textarea:focus, input.q:focus { box-shadow: 0 0 0 2px var(--accent); }
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin: 12px 0 0; background: var(--line); border-radius: 9px; padding: 2px; }
 .seg a { border-radius: 7px; padding: 7px 4px; font-size: 15px; font-weight: 500; text-align: center; color: inherit; text-decoration: none; }
 .seg a.on { background: var(--cell); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+
+.head span { float: right; text-transform: none; }
+.ico { width: 30px; height: 30px; border-radius: 7px; color: #fff; font-weight: 600; font-size: 15px;
+  display: grid; place-items: center; flex: none; }
+.hero { display: block; width: 100%; text-align: left; border: 0; cursor: pointer; font: inherit; margin-top: 16px;
+  background: #5b47b8; color: #fff; border-radius: 12px; padding: 16px; }
+.hero strong { display: block; font-size: 19px; }
+.hero span { display: block; font-size: 15px; opacity: .92; margin-top: 2px; }
+.hero .b { display: inline-block; margin-top: 12px; background: rgba(255,255,255,.2); border-radius: 8px; padding: 7px 12px; font-weight: 600; opacity: 1; }
+@media (prefers-color-scheme: dark) { .hero { background: #3f3189; } }

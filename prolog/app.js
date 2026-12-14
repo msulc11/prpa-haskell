@@ -18,9 +18,25 @@
     'u4-vypust': 'vypust(S, M1, M2, S2)', 'u4-pouze': 'pouze(Sez, X)', 'u4-secti-suda': 'secti_suda(Sez, V)',
   };
   const SKUPINY = {
-    1: 'Úloha 1 · dotaz nad cislo/1 · 2 body', 2: 'Úloha 2 · nulární predikát s read · 2 body',
-    3: 'Úloha 3 · rodinné vztahy · 3 body', 4: 'Úloha 4 · seznamy · 3 body',
+    1: { nazev: 'Dotaz nad databází', body: 2, barva: '#5b47b8' },
+    2: { nazev: 'Nulární predikát s read', body: 2, barva: '#d6453b' },
+    3: { nazev: 'Rodinné vztahy', body: 3, barva: '#2f7fd8' },
+    4: { nazev: 'Seznamy', body: 3, barva: '#2a9a57' },
   };
+  const POPISY = {
+    'u1-soucet20': 'Součet tří čísel', 'u1-trojuhelnik': 'Trojúhelníková nerovnost', 'u1-soucin100': 'Součin tří čísel',
+    'u1-dvojnasobek': 'Y = 2X, Z = X + Y', 'u1-pythagoras': 'Pythagorejské trojice 1..20', 'u1-rozmezi': 'Čísla 20..1000',
+    'u2-student': 'Součet bodů ze dvou písemek', 'u2-dochazka': 'Součet přes víc záznamů', 'u2-teplota': 'Den minus noc', 'u2-mistnost': 'Délka krát šířka',
+    'u3-bratr': 'A je bratrem B', 'u3-sestra': 'A je sestrou B', 'u3-vnucka': 'A je vnučkou B', 'u3-vnuk': 'A je vnukem B',
+    'u4-zdvoj': 'Každý prvek dvakrát', 'u4-zdvojnasob': 'Každý prvek krát 2', 'u4-nahrad': 'Nahrazení prvku',
+    'u4-vypust': 'Vypuštění intervalu', 'u4-pouze': 'Seznam jen z prvků X', 'u4-secti-suda': 'Součet sudých čísel',
+  };
+  const TEMATA = [
+    { od: 0, nazev: 'Unifikace a výpočty', barva: '#5b47b8' },
+    { od: 8, nazev: 'Rekurze', barva: '#2a9a57' },
+    { od: 10, nazev: 'Řez a backtracking', barva: '#d6453b' },
+    { od: 13, nazev: 'Základy', barva: '#2f7fd8' },
+  ];
 
   let tab = 'ulohy';
   function header(title, back) {
@@ -35,15 +51,19 @@
   function renderUlohy() {
     header('Prolog');
     const done = store.get('done', {});
-    let html = '<p class="lead">Druhá písemka z PRPA, 4 úlohy za 10 bodů</p><nav class="seg" aria-label="Jazyk"><a href="../">Haskell</a><a class="on" href="./">Prolog</a></nav><p class="foot" style="margin-top:12px">Úlohy jsou z obou variant písemky, z loňského zadání a z Prolog části zkoušky.</p>';
+    let html = '<p class="lead">Druhá písemka z PRPA, 4 úlohy za 10 bodů</p><nav class="seg" aria-label="Jazyk"><a href="../">Haskell</a><a class="on" href="./">Prolog</a></nav>';
+    html += `<button class="hero" id="hero"><strong>Dotazy</strong><span>Co Prolog odpoví na =, is, ==, =:=, řez a rekurzi. Odpověď si odkryješ, nebo dotaz spustíš.</span><span class="b">Procvičit dotazy</span></button>`;
     for (const c of [1, 2, 3, 4]) {
-      html += `<div class="head">${SKUPINY[c]}</div><div class="group">`;
-      for (const t of ULOHY.filter((u) => u.cislo === c)) {
-        html += `<button class="row" data-id="${t.id}"><span class="t">${esc(NAZVY[t.id])}<span class="s">${esc(t.zdroj)}</span></span>${done[t.id] ? '<span class="done">✓</span>' : ''}<span class="chev">›</span></button>`;
+      const g = SKUPINY[c];
+      const list = ULOHY.filter((u) => u.cislo === c);
+      html += `<div class="head">Úloha ${c} · ${g.nazev}<span>${g.body} body · ${list.filter((t) => done[t.id]).length}/${list.length}</span></div><div class="group">`;
+      for (const t of list) {
+        html += `<button class="row" data-id="${t.id}"><span class="ico" style="background:${g.barva}">${c}</span><span class="t">${esc(NAZVY[t.id])}<span class="s">${esc(POPISY[t.id])}</span></span>${done[t.id] ? '<span class="done">✓</span>' : ''}<span class="chev">›</span></button>`;
       }
       html += '</div>';
     }
     $view.innerHTML = html;
+    document.getElementById('hero').onclick = () => document.querySelector('[data-tab=dotazy]').click();
     $view.querySelectorAll('.row').forEach((r) => (r.onclick = () => renderUloha(ULOHY.find((t) => t.id === r.dataset.id))));
   }
 
@@ -56,7 +76,7 @@
   function renderUloha(t) {
     header(NAZVY[t.id], renderUlohy);
     const code = store.get('code:' + t.id, '');
-    let html = `<div class="head">${esc(t.zdroj)}</div><div class="card"><p>${esc(t.zadani)}</p>`;
+    let html = `<div class="head" style="color:${SKUPINY[t.cislo].barva}">Úloha ${t.cislo} · ${SKUPINY[t.cislo].nazev}</div><div class="card" style="border-left:4px solid ${SKUPINY[t.cislo].barva}"><p>${esc(t.zadani)}</p>`;
     if (t.db) html += `<details><summary>Databáze v trenažéru</summary><pre>${esc(t.db)}</pre></details>`;
     html += `</div><div class="head">Tvoje řešení</div>
       <textarea id="code" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="${t.typ === 'dotaz' ? 'cislo(X), …' : ''}">${esc(code)}</textarea>
@@ -84,9 +104,12 @@
   // ---------- Dotazy (teorie) ----------
   function renderDotazy() {
     header('Dotazy');
-    let html = '<p class="foot" style="margin-top:4px">Úlohy 6, 8 a 9 ze zkoušky: co Prolog odpoví. Zkus si to nejdřív sám, pak odkryj odpověď. Odpovědi jsou ve formátu SWI-Prologu.</p>';
+    let html = '<p class="lead">Co Prolog odpoví? Zkus si to nejdřív sám, pak odkryj odpověď. Odpovědi jsou ve formátu SWI-Prologu.</p>';
     DOTAZY.forEach((d, i) => {
-      html += `<div class="head">${esc(d.zdroj)}</div><div class="card">`;
+      const tema = TEMATA.filter((x) => x.od <= i).pop();
+      if (tema.od === i) html += `<div class="head" style="color:${tema.barva}">${tema.nazev}</div>`;
+      else html += '<div style="height:12px"></div>';
+      html += `<div class="card" style="border-left:4px solid ${tema.barva}">`;
       if (d.db) html += `<pre style="margin-top:0">${esc(d.db)}</pre>`;
       html += `<pre class="mono">?- ${esc(d.q)}</pre>
         <div class="btns"><button class="btn" data-a="${i}">Odpověď</button><button class="btn" data-r="${i}">Spustit</button></div>

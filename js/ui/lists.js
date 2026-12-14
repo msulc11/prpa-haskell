@@ -50,9 +50,9 @@ export function position(list, id) {
 function itemRow(n, t) {
   const href = `#/u/${n}/${encodeURIComponent(t.id)}`
   const done = store.isSolved(t.id)
-  if (n === 1) return row({ href, title: h('span', { class: 'mono' }, t.expr), sub: t.source ?? null, done })
-  if (n === 2) return row({ href, title: h('span', { class: 'mono' }, t.name), sub: t.source ?? shorten(t.code, 46), done })
-  return row({ href, title: h('span', { class: 'mono' }, t.signature ?? t.name), sub: t.source ? `${t.source} · ${t.topic}` : t.topic, done })
+  if (n === 1) return row({ href, title: h('span', { class: 'mono' }, t.expr), sub: null, done })
+  if (n === 2) return row({ href, title: h('span', { class: 'mono' }, t.name), sub: shorten(t.code, 46), done })
+  return row({ href, title: h('span', { class: 'mono' }, t.signature ?? t.name), sub: t.topic, done })
 }
 
 function shorten(s, n) {
@@ -80,10 +80,6 @@ export async function taskList(view, n) {
     h('div', { class: 'actions' },
       first ? h('a', { class: 'btn', href: `#/u/${n}/${encodeURIComponent(first.id)}` }, done ? 'Pokračovat' : 'Začít') : null,
       genBtn),
-    fromExam.length ? [
-      h('p', { class: 'group-title' }, 'Z loňských písemek'),
-      h('div', { class: 'group' }, fromExam.map(t => itemRow(n, t))),
-    ] : null,
-    h('p', { class: 'group-title' }, fromExam.length ? 'Další procvičování' : 'Procvičování'),
-    h('div', { class: 'group' }, rest.map(t => itemRow(n, t))))
+    h('p', { class: 'group-title' }, 'Procvičování'),
+    h('div', { class: 'group' }, [...fromExam, ...rest].map(t => itemRow(n, t))))
 }

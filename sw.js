@@ -1,5 +1,5 @@
 // Vygenerováno nástrojem tools/build-sw.mjs – needitovat ručně.
-const VERSION = 'prpa-069af724dc'
+const VERSION = 'prpa-4eedab9a96'
 const FILES = [
   "./",
   "css/app.css",

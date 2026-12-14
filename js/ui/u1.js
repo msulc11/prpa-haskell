@@ -205,7 +205,7 @@ export async function u1View(view, rawId) {
   renderExpr('picking')
   add(clear(view),
     nav('Výraz', { back: '#/u/1', backLabel: 'Úloha 1', right: position(list, task.id) }),
-    h('div', { class: 'card' }, h('p', null, EXAM_TEXT[1]), task.source ? h('p', { class: 'sub' }, task.source) : null),
+    h('div', { class: 'card' }, h('p', null, EXAM_TEXT[1])),
     exprBox,
     !treeRes.ok ? errorCard(treeRes.error) : null,
     ops.length ? h('p', { class: 'note' }, 'Ťukej na operace v pořadí, v jakém se vyhodnotí. Posledním ťuknutím se pořadí zkontroluje, poslední volbu vrátíš dalším ťuknutím.') : null,

@@ -90,7 +90,7 @@ export async function u34View(view, n, rawId) {
     h('div', { class: 'card' },
       h('h3', null, `Úloha ${n} (${TASKS[n].points} body)`),
       h('p', { html: inlineCode(task.text) }),
-      task.source ? h('p', { class: 'sub' }, task.source) : task.generated ? h('p', { class: 'sub' }, 'Vygenerovaná varianta') : null),
+      task.generated ? h('p', { class: 'sub' }, 'Vygenerovaná varianta') : null),
     ed.el,
     h('div', { class: 'actions' }, hintBtn, h('button', { class: 'btn', type: 'button', onclick: run }, 'Spustit testy')),
     out,
