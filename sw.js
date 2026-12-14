@@ -1,5 +1,5 @@
 // Vygenerováno nástrojem tools/build-sw.mjs – needitovat ručně.
-const VERSION = 'prpa-4eedab9a96'
+const VERSION = 'prpa-42684b9777'
 const FILES = [
   "./",
   "css/app.css",
@@ -47,7 +47,13 @@ const FILES = [
   "prolog/tests/verify.js",
   "prolog/vendor/LICENSE",
   "prolog/vendor/core.js",
-  "prolog/vendor/lists.js"
+  "prolog/vendor/lists.js",
+  "zkouska/app.js",
+  "zkouska/data.js",
+  "zkouska/index.html",
+  "zkouska/package.json",
+  "zkouska/tests/verify.mjs",
+  "zkouska/zkouska.css"
 ]
 
 self.addEventListener('install', e => {

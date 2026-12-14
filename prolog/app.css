@@ -86,3 +86,22 @@ textarea:focus, input.q:focus { box-shadow: 0 0 0 2px var(--accent); }
 .hero span { display: block; font-size: 15px; opacity: .92; margin-top: 2px; }
 .hero .b { display: inline-block; margin-top: 12px; background: rgba(255,255,255,.2); border-radius: 8px; padding: 7px 12px; font-weight: 600; opacity: 1; }
 @media (prefers-color-scheme: dark) { .hero { background: #3f3189; } }
+
+.ex { margin-top: 14px; }
+.ex pre { margin: 0; background: var(--cell); cursor: pointer; }
+.ex pre:active { opacity: .7; }
+.ex p { margin: 4px 4px 0; color: var(--sub); font-size: 14px; }
+.term { display: block; width: 100%; margin-top: 12px; background: var(--cell); border-radius: 10px; padding: 12px 14px;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 14.5px; min-height: 240px; max-height: 50vh; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+textarea.term { max-height: none; min-height: 55vh; }
+.term .q { color: var(--accent); margin-top: 8px; }
+.term .q:first-child { margin-top: 0; }
+.term .a { color: var(--text); }
+.term .err { color: var(--bad); }
+.qline { display: flex; align-items: center; gap: 8px; margin-top: 10px; background: var(--cell); border-radius: 10px; padding: 4px 6px 4px 14px; }
+.qline span { color: var(--accent); font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 600; }
+.qline input { flex: 1; min-width: 0; border: 0; background: none; color: var(--text); padding: 9px 0; outline: none; font-size: 15px; }
+.linkbtn { border: 0; background: none; color: var(--accent); font: inherit; font-weight: 600; padding: 8px; cursor: pointer; }
+.chips { display: flex; gap: 6px; overflow-x: auto; margin-top: 10px; padding-bottom: 4px; }
+.chip { flex: none; border: 0; border-radius: 8px; background: var(--cell); color: var(--text); padding: 6px 10px; font-size: 13.5px; cursor: pointer; }
+.foot code { font-size: 13px; }

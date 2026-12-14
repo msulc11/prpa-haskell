@@ -39,10 +39,10 @@
   ];
 
   let tab = 'ulohy';
-  function header(title, back) {
+  function header(title, back, small) {
     $title.textContent = title;
     $back.hidden = !back;
-    $nav.classList.toggle('sub', !!back);
+    $nav.classList.toggle('sub', !!back || !!small);
     $back.onclick = back || null;
     window.scrollTo(0, 0);
   }
@@ -51,7 +51,7 @@
   function renderUlohy() {
     header('Prolog');
     const done = store.get('done', {});
-    let html = '<p class="lead">Druhá písemka z PRPA, 4 úlohy za 10 bodů</p><nav class="seg" aria-label="Jazyk"><a href="../">Haskell</a><a class="on" href="./">Prolog</a></nav>';
+    let html = '<p class="lead">Druhá písemka z PRPA, 4 úlohy za 10 bodů</p><nav class="seg" aria-label="Jazyk"><a href="../">Haskell</a><a class="on" href="./">Prolog</a><a href="../zkouska/">Zkouška</a></nav>';
     html += `<button class="hero" id="hero"><strong>Dotazy</strong><span>Co Prolog odpoví na =, is, ==, =:=, řez a rekurzi. Odpověď si odkryješ, nebo dotaz spustíš.</span><span class="b">Procvičit dotazy</span></button>`;
     for (const c of [1, 2, 3, 4]) {
       const g = SKUPINY[c];
@@ -130,7 +130,10 @@
   function formatRun(r) {
     let s = r.output ? r.output + (r.output.endsWith('\n') ? '' : '\n') : '';
     s += r.answers.map((a) => a.text).join(' ;\n');
-    if (r.error) s += (r.answers.length ? '\n' : '') + 'Chyba: ' + r.error;
+    if (r.error) {
+      const m = r.error.match(/existence_error\(procedure,\s*([^)]+)\)/);
+      s += (r.answers.length ? '\n' : '') + (m ? `Neznámý predikát ${m[1]}. Není v programu?` : 'Chyba: ' + r.error);
+    }
     else if (!r.answers.length) s += 'false.';
     else if (r.more) s += ' ;\n…';
     else s += r.answers[r.answers.length - 1].text === 'true' ? '.' : ' ;\nfalse.';
@@ -138,100 +141,129 @@
   }
 
   // ---------- Tahák ----------
+  const TAHAK = [
+    { nazev: 'Porovnání a výpočty', bloky: [
+      ['X = 1+2', 'unifikace, X je term 1+2'],
+      ['X is 1+2', 'výpočet, X = 3'],
+      ['1+2 =:= 3', 'čísla se rovnají'],
+      ['1+2 =\\= 4', 'čísla se nerovnají'],
+      ['X == Y', 'stejné termy, nic neváže'],
+      ['X \\= Y', 'nejdou unifikovat'],
+      ['A =< B', 'menší nebo rovno (ne <=)'],
+      ['X mod 2 =:= 0', 'sudé číslo'],
+    ] },
+    { nazev: 'Dotaz nad databází', bloky: [
+      ['cislo(X), cislo(Y), cislo(Z),\nX+Y+Z =:= 20.', 'nejdřív generuj, pak testuj'],
+      ['..., X =< Y, Y =< Z, ...', 'každá trojice jen jednou'],
+    ] },
+    { nazev: 'read a write', bloky: [
+      ["najdi :- write('Jmeno: '), read(J),\n        student(J, A, B),\n        S is A + B,\n        write(S), nl.", 'uživatel píše jana. s tečkou'],
+      ['findall(H, (dochazka(J, P, O), H is O-P), L),\nsum_list(L, S)', 'součet přes víc záznamů'],
+    ] },
+    { nazev: 'Rodinné vztahy', bloky: [
+      ['rodic(R, D) :- rodice(R, _, D).\nrodic(R, D) :- rodice(_, R, D).', 'otec nebo matka'],
+      ['bratr(A, B) :- muz(A),\n  rodice(O, M, A), rodice(O, M, B),\n  A \\= B.', 'sestra stejně se zena(A)'],
+      ['vnuk(A, B) :- muz(A),\n  rodic(X, A), rodic(B, X).', 'vnučka se zena(A)'],
+    ] },
+    { nazev: 'Seznamy', bloky: [
+      ['[H|T] = [1,2,3]', 'H = 1, T = [2,3]'],
+      ['delka([], 0).\ndelka([_|T], N) :- delka(T, N1), N is N1+1.', 'délka'],
+      ['soucet([], 0).\nsoucet([H|T], S) :- soucet(T, S1), S is S1+H.', 'součet'],
+      ['dvakrat([], []).\ndvakrat([H|T], [H2|T2]) :- H2 is 2*H, dvakrat(T, T2).', 'změna každého prvku'],
+      ['bez([], _, []).\nbez([X|T], X, R) :- !, bez(T, X, R).\nbez([H|T], X, [H|R]) :- bez(T, X, R).', 'vynechání prvků'],
+      ['pouze([], _).\npouze([X|T], X) :- pouze(T, X).', 'test všech prvků'],
+    ] },
+    { nazev: 'Řez a backtracking', bloky: [
+      ['a(X, Y), b(Y), !, c(X).', 'za řezem se už nevrací: když c(X) selže, selže celý dotaz'],
+      ['max(X, Y, X) :- X >= Y, !.\nmax(_, Y, Y).', 'řez místo podmínky v druhé klauzuli'],
+      ['\\+ member(3, [1,2])', 'negace: uspěje, když cíl selže'],
+      ['findall(X, member(X, [1,2,3]), L)', 'všechna řešení do seznamu'],
+    ] },
+  ];
+
   function renderTahak() {
-    header('Tahák');
-    $view.innerHTML = `<div class="tahak">
-<div class="head">Porovnání a výpočty</div>
-<div class="card"><table class="mono">
-<tr><td>X = Y</td><td>unifikace, nic nepočítá (X = 1+2 → X je term 1+2)</td></tr>
-<tr><td>X \\= Y</td><td>nejdou unifikovat</td></tr>
-<tr><td>X is V</td><td>spočítá V a unifikuje s X (V musí být známé)</td></tr>
-<tr><td>A =:= B</td><td>čísla se rovnají (obě strany spočítá)</td></tr>
-<tr><td>A =\\= B</td><td>čísla se nerovnají</td></tr>
-<tr><td>A &lt; B, A &gt; B</td><td>menší, větší</td></tr>
-<tr><td>A =&lt; B, A &gt;= B</td><td>pozor: =&lt;, ne &lt;=</td></tr>
-<tr><td>X == Y</td><td>identické termy bez unifikace (dvě volné proměnné → false)</td></tr>
-<tr><td>X mod 2</td><td>zbytek, sudé: X mod 2 =:= 0</td></tr>
-<tr><td>X // 2</td><td>celočíselné dělení</td></tr>
-</table></div>
+    header('Tahák', null, true);
+    $view.innerHTML = `<p class="lead" style="margin-top:6px">Vzory na písemku. Ťukni na příklad a pustí se v konzoli.</p><div class="group" style="margin-top:12px">${
+      TAHAK.map((t, i) => `<button class="row" data-i="${i}"><span class="t">${esc(t.nazev)}</span><span class="chev">›</span></button>`).join('')}</div>`;
+    $view.querySelectorAll('.row').forEach((r) => (r.onclick = () => renderTema(TAHAK[r.dataset.i])));
+  }
 
-<div class="head">Úloha 1: dotaz nad databází</div>
-<div class="card"><pre style="margin:0">cislo(X), cislo(Y), cislo(Z), X+Y+Z =:= 20.</pre>
-<p style="margin-top:8px">Nejdřív vygenerovat, pak testovat. Každou trojici jen jednou: přidej X =&lt; Y, Y =&lt; Z.</p></div>
-
-<div class="head">Úloha 2: nulární predikát s read</div>
-<div class="card"><pre style="margin:0">najdi :- write('Zadej jmeno: '), read(J),
-        student(J, A, B),
-        S is A + B,
-        write(S), nl.</pre>
-<p style="margin-top:8px">Uživatel píše jméno s tečkou: jana. Když má jméno víc záznamů, sečti je:</p>
-<pre>findall(H, (dochazka(J, P, O), H is O - P), L),
-sum_list(L, S)</pre></div>
-
-<div class="head">Úloha 3: rodina</div>
-<div class="card"><pre style="margin:0">rodic(R, D) :- rodice(R, _, D).
-rodic(R, D) :- rodice(_, R, D).
-
-bratr(A, B)  :- muz(A), rodice(O, M, A), rodice(O, M, B), A \\= B.
-sestra(A, B) :- zena(A), rodice(O, M, A), rodice(O, M, B), A \\= B.
-vnuk(A, B)   :- muz(A),  rodic(X, A), rodic(B, X).
-vnucka(A, B) :- zena(A), rodic(X, A), rodic(B, X).
-deda(A, B)   :- muz(A),  rodic(A, X), rodic(X, B).</pre>
-<p style="margin-top:8px">Sourozenci: A \\= B nezapomenout.</p></div>
-
-<div class="head">Úloha 4: seznamy</div>
-<div class="card"><pre style="margin:0">% každý prvek změnit
-zdvojnasob([], []).
-zdvojnasob([H|T], [H2|T2]) :- H2 is 2*H, zdvojnasob(T, T2).
-
-% některé prvky vynechat (řez!)
-vypust([], _, _, []).
-vypust([H|T], A, B, S) :- H >= A, H =&lt; B, !, vypust(T, A, B, S).
-vypust([H|T], A, B, [H|S]) :- vypust(T, A, B, S).
-
-% sečíst
-soucet([], 0).
-soucet([H|T], S) :- soucet(T, S1), S is S1 + H.
-
-% test, že platí pro všechny
-pouze([], _).
-pouze([X|T], X) :- pouze(T, X).
-
-% délka, prvek, spojení
-delka([], 0).
-delka([_|T], N) :- delka(T, N1), N is N1 + 1.
-prvek(X, [X|_]).
-prvek(X, [_|T]) :- prvek(X, T).
-spoj([], L, L).
-spoj([H|T], L, [H|R]) :- spoj(T, L, R).</pre></div>
-
-<div class="head">Řez a backtracking</div>
-<div class="card"><p>Prolog zkouší klauzule shora dolů a cíle zleva doprava. Při neúspěchu se vrací k poslední volbě (backtracking).</p>
-<p><code>!</code> zafixuje všechny volby udělané od začátku klauzule (i v dotazu nalevo od řezu). Když cíl za řezem selže, celý dotaz selže a jiné možnosti se nezkouší.</p>
-<p style="margin:0"><code>\\+ cil</code> uspěje, když cil nejde splnit. <code>findall(X, cil, L)</code> posbírá všechna řešení do seznamu.</p></div>
-</div>`;
+  function renderTema(t) {
+    header(t.nazev, renderTahak);
+    $view.innerHTML = t.bloky.map(([kod, popis], i) => `<div class="ex"><pre data-i="${i}">${esc(kod)}</pre><p>${esc(popis)}</p></div>`).join('');
+    $view.querySelectorAll('pre').forEach((p) => (p.onclick = () => {
+      const kod = t.bloky[p.dataset.i][0];
+      const jeProgram = /:-/.test(kod) || /\.\n/.test(kod);
+      if (jeProgram) { store.set('kprog2', kod); store.set('kmode', 'program'); }
+      else { pendingQuery = kod.replace(/\.\s*$/, ''); store.set('kmode', 'dotaz'); }
+      document.querySelector('[data-tab=konzole]').click();
+    }));
   }
 
   // ---------- Konzole ----------
+  const KPROG = `% Program, který konzole zná. Klidně ho přepiš.
+cislo(1). cislo(2). cislo(3). cislo(4). cislo(5).
+
+muz(jan). muz(petr). muz(adam).
+zena(marie). zena(eva). zena(jana).
+rodice(jan, marie, petr).
+rodice(jan, marie, eva).
+rodice(jan, marie, jana).
+rodice(petr, eva, adam).
+
+bratr(A, B) :- muz(A), rodice(O, M, A), rodice(O, M, B), A \\= B.
+
+delka([], 0).
+delka([_|T], N) :- delka(T, N1), N is N1 + 1.
+
+soucet([], 0).
+soucet([H|T], S) :- soucet(T, S1), S is S1 + H.`;
+  const CHIPS = ['X is 2 + 3 * 4', 'X = 2 + 3 * 4', 'bratr(X, eva)', 'delka([a,b,c], N)', 'soucet([1,2,3], S)', 'cislo(X), X > 3', '[H|T] = [1,2,3]', 'member(X, [a,b])'];
+  let pendingQuery = null;
+  let history = [];
+
   function renderKonzole() {
-    header('Konzole');
-    $view.innerHTML = `<div class="head">Program</div>
-      <textarea id="prog" spellcheck="false" autocapitalize="off" autocorrect="off">${esc(store.get('kprog', 'cislo(1). cislo(2). cislo(3).\n\ndelka([], 0).\ndelka([_|T], N) :- delka(T, N1), N is N1 + 1.'))}</textarea>
-      <div class="head">Dotaz</div>
-      <input class="q mono" id="q" spellcheck="false" autocapitalize="off" autocorrect="off" value="${esc(store.get('kq', 'cislo(X), X > 1.'))}">
-      <div class="head">Vstup pro read/1 (nepovinné)</div>
-      <input class="q mono" id="inp" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="jana.">
-      <div class="btns"><button class="btn main" id="go">Spustit</button></div>
-      <div class="head">Výsledek</div><div class="card"><pre id="res" style="margin:0" class="out">…</pre></div>`;
-    const go = async () => {
-      const prog = document.getElementById('prog').value, q = document.getElementById('q').value;
-      store.set('kprog', prog); store.set('kq', q);
-      const inp = document.getElementById('inp').value;
-      const r = await PrologRunner.run(prog, q.replace(/^\s*\?-\s*/, ''), { max: 30, input: inp ? inp + '\n' : '' });
-      document.getElementById('res').textContent = formatRun(r);
+    header('Konzole', null, true);
+    const mode = store.get('kmode', 'dotaz');
+    $view.innerHTML = `<nav class="seg"><a href="#" data-m="dotaz" class="${mode === 'dotaz' ? 'on' : ''}">?- Dotazy</a><a href="#" data-m="program" class="${mode === 'program' ? 'on' : ''}">Program</a></nav><div id="kbody"></div>`;
+    $view.querySelectorAll('[data-m]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); store.set('kmode', a.dataset.m); renderKonzole(); }));
+    const $b = document.getElementById('kbody');
+    if (mode === 'program') {
+      $b.innerHTML = `<textarea id="prog" class="term" spellcheck="false" autocapitalize="off" autocorrect="off">${esc(store.get('kprog2', KPROG))}</textarea>
+        <div class="btns"><button class="btn main" id="load">Načíst a zkoušet</button><button class="btn" id="reset">Výchozí program</button></div>
+        <p class="foot">Po načtení se dotazy ptají na tenhle program.</p>`;
+      const $p = document.getElementById('prog');
+      $p.oninput = () => store.set('kprog2', $p.value);
+      document.getElementById('reset').onclick = () => { $p.value = KPROG; store.set('kprog2', KPROG); };
+      document.getElementById('load').onclick = () => { store.set('kmode', 'dotaz'); renderKonzole(); };
+      return;
+    }
+    $b.innerHTML = `<div class="term" id="log"></div>
+      <form class="qline" id="qf"><span>?-</span><input id="q" class="mono" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" placeholder="dotaz"><button class="linkbtn">Spustit</button></form>
+      <div class="chips">${CHIPS.map((c) => `<button class="chip mono">${esc(c)}</button>`).join('')}</div>
+      <p class="foot">Dotazy se ptají na program z druhé záložky. Když predikát čte read/1, napiš vstup za svislítko: <code>najdi | jana.</code></p>`;
+    const $log = document.getElementById('log'), $q = document.getElementById('q');
+    const draw = () => {
+      $log.innerHTML = history.length
+        ? history.map((h) => `<div class="q">?- ${esc(h.q)}.</div><div class="${h.err ? 'err' : 'a'}">${esc(h.a)}</div>`).join('')
+        : '<div class="a">Načten program (' + (store.get('kprog2', KPROG).match(/^[a-z]\w*\(/gm) || []).length + ' klauzulí). Napiš dotaz nebo ťukni na příklad.</div>';
+      $log.scrollTop = $log.scrollHeight;
     };
-    document.getElementById('go').onclick = go;
-    document.getElementById('q').onkeydown = (e) => { if (e.key === 'Enter') go(); };
+    const go = async (q) => {
+      q = q.trim().replace(/^\?-\s*/, '').replace(/\.\s*$/, '');
+      if (!q) return;
+      let input = '';
+      const bar = q.lastIndexOf(' | ');
+      if (bar > 0) { input = q.slice(bar + 3) + '\n'; q = q.slice(0, bar); }
+      const r = await PrologRunner.run(store.get('kprog2', KPROG), q, { max: 20, input });
+      history.push({ q: input ? `${q}  (vstup ${input.trim()})` : q, a: formatRun(r), err: !!r.error });
+      history = history.slice(-30);
+      draw();
+    };
+    document.getElementById('qf').onsubmit = (e) => { e.preventDefault(); go($q.value); $q.value = ''; };
+    $view.querySelectorAll('.chip').forEach((c) => (c.onclick = () => go(c.textContent)));
+    draw();
+    if (pendingQuery) { const q = pendingQuery; pendingQuery = null; go(q); }
   }
 
   const TABS = { ulohy: renderUlohy, dotazy: renderDotazy, tahak: renderTahak, konzole: renderKonzole };
